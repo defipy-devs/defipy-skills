@@ -24,7 +24,7 @@ Python 3.10 or later, and the open-source `defipy` package, version 2.4.0 or lat
 - **Instructions only.** The plugin holds Markdown files. It has no scripts, hooks, servers or background processes. Claude writes and runs Python for your question, some of it copied from examples in those files.
 - **Python packages.** Claude may install `defipy` and its dependencies from PyPI, the public Python package index.
 - **Your RPC endpoint, for live pools only.** Claude's code reads the endpoint's URL from `DEFIPY_LIVE_RPC` and sends it read requests for pool addresses. Your RPC provider sees those requests. All other pool math runs offline.
-- **No data collection.** The plugin has no telemetry, collects no personal data and sends nothing to the DeFiPy project.
+- **No data collection.** The plugin has no telemetry, collects no personal data and sends nothing to the DeFiPy project. See the [privacy policy](https://github.com/defipy-devs/defipy-skills/blob/main/plugins/defipy/PRIVACY.md).
 
 ## Limits and safety
 

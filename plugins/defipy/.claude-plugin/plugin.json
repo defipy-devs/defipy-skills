@@ -12,5 +12,6 @@
   "license": "Apache-2.0",
   "keywords": ["defi", "amm", "liquidity-pools", "impermanent-loss", "uniswap", "balancer", "curve", "state-twins", "simulation"],
   "documentationUrl": "https://defipy.org",
-  "supportUrl": "https://github.com/defipy-devs/defipy-skills/issues"
+  "supportUrl": "https://github.com/defipy-devs/defipy-skills/issues",
+  "privacyPolicyUrl": "https://github.com/defipy-devs/defipy-skills/blob/main/plugins/defipy/PRIVACY.md"
 }
