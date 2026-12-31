@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Python 3.10 or later with pip. Reading live pools also needs an RPC endpoint.
 metadata:
   author: Ian Moore
-  version: "1.1.0"
+  version: "1.2.0"
   tested-with: defipy 2.4.0
 ---
 
@@ -27,14 +27,9 @@ If `gmpy2` fails to build, install its libraries: `brew install gmp mpfr libmpc`
 
 ## Quick answer: what did a price move do to my position?
 
-For "I put $10k into ETH/USDC at 3000 and ETH is now 2400", run the bundled script. It handles units and tick rounding, and checks DeFiPy's result against the closed-form formula:
+For "I put $10k into ETH/USDC at 3000 and ETH is now 2400", with or without a V3 range, copy the code in [references/price-move-report.md](references/price-move-report.md) and change its inputs. It handles units and tick rounding, and checks DeFiPy's result against the closed-form formula.
 
-```bash
-python scripts/lp_report.py --entry 3000 --now 2400 --deposit 10000
-python scripts/lp_report.py --entry 3000 --now 2400 --deposit 10000 --range 2700 3300 --fee-tier 500
-```
-
-Prices are the second token per first token, and money is in the second token. Fees earned are left out, because they depend on trading volume; the script prints how much in fees would make up the loss. Use the workflow below for anything else.
+Fees earned are left out, because they depend on trading volume; the report gives how much in fees would make up the loss. Use the workflow below for anything else.
 
 ## Workflow
 
@@ -89,7 +84,15 @@ All import from `defipy`. A primitive leaves the pool unchanged, and raises `Uns
 | Which of two pools? | `CompareProtocols` | all four |
 | How are all my positions doing? | `AggregatePortfolio` | all four |
 
-Don't guess arguments or field names. Read [references/primitives.md](references/primitives.md), or ask the installed version: `python scripts/describe.py CalculateSlippage`.
+Don't guess arguments or field names. Read [references/primitives.md](references/primitives.md), or ask the installed version:
+
+```python
+import inspect
+from defipy import CalculateSlippage
+
+print(inspect.signature(CalculateSlippage.apply))       # arguments
+print(inspect.getsource(CalculateSlippage))             # what it computes and returns
+```
 
 ## Traps that produce wrong answers without an error
 
@@ -125,8 +128,9 @@ In the report, state the number with its unit, the assumptions, and what is left
 | File | Read it for |
 |---|---|
 | [references/primitives.md](references/primitives.md) | Arguments, result fields and limits of all 21 primitives |
+| [references/price-move-report.md](references/price-move-report.md) | Code for the most common question: a price move on a V2 or V3 position |
 | [references/pools.md](references/pools.md) | Building any pool, live pools, custom data sources, trading and liquidity operations, pricing LP tokens |
 | [references/simulation.md](references/simulation.md) | Many futures from one pool, price paths with arbitrage, returns and APY |
 | [references/math.md](references/math.md) | Formulas to check results or explain them |
 | [references/liquidity-trees.md](references/liquidity-trees.md) | Index tokens, parent and child pools |
-| [references/agents.md](references/agents.md) | Tool schemas, MCP servers, an agent that proposes and a person who approves |
+| [references/building-agents.md](references/building-agents.md) | Tool schemas, MCP servers, an agent that proposes and a person who approves |

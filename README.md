@@ -2,11 +2,11 @@
 
 **DeFiPy skills for AI agents: exact liquidity pool math, on State Twins.**
 
-A *State Twin* is an in-memory copy of a liquidity pool, built from a snapshot of its state. An agent can fork a twin, trade against the fork, shock its price, and compare many possible futures, without sending a transaction or changing the original.
+A State Twin is an in-memory, replayable copy of an on-chain liquidity pool that an agent can fork, trade against and reason over without touching the chain. Introduced by [Ian C. Moore (2026)](https://arxiv.org/abs/2605.11522).
 
 These skills teach an AI agent to work that way with [DeFiPy](https://defipy.org), the Python SDK for agentic DeFi. Instead of estimating pool math, which language models often get subtly wrong, the agent builds a twin, computes the answer with the protocol's own math, checks it a second way, and reports it with its unit and assumptions.
 
-The repository is also a Claude plugin. The skills follow the open [Agent Skills](https://agentskills.io) format, so they work in Claude, Claude Code, Codex, Cursor and other agents that support it.
+They are packaged as a Claude plugin in [`plugins/defipy`](plugins/defipy). The skills follow the open [Agent Skills](https://agentskills.io) format, so they work in Claude, Claude Code, Codex, Cursor and other agents that support it.
 
 ## Contents
 
@@ -15,7 +15,6 @@ The repository is also a Claude plugin. The skills follow the open [Agent Skills
 - [Install](#install)
 - [State Twins in a few lines](#state-twins-in-a-few-lines)
 - [What the skill covers](#what-the-skill-covers)
-- [Run the scripts yourself](#run-the-scripts-yourself)
 - [Live pools](#live-pools)
 - [What it runs and connects to](#what-it-runs-and-connects-to)
 - [Limits and safety](#limits-and-safety)
@@ -28,7 +27,7 @@ The repository is also a Claude plugin. The skills follow the open [Agent Skills
 
 | Skill | What it does |
 |---|---|
-| [`defipy`](skills/defipy/SKILL.md) | Analyzes, simulates and explains AMM pools and LP positions on Uniswap V2 and V3, Balancer and Curve-style Stableswap, using State Twins |
+| [`defipy`](plugins/defipy/skills/defipy/SKILL.md) | Analyzes, simulates and explains AMM pools and LP positions on Uniswap V2 and V3, Balancer and Curve-style Stableswap, using State Twins |
 
 ## What you can ask
 
@@ -65,10 +64,10 @@ git clone https://github.com/defipy-devs/defipy-skills.git
 cd defipy-skills
 
 # Claude Code, all projects
-mkdir -p ~/.claude/skills && cp -R skills/defipy ~/.claude/skills/
+mkdir -p ~/.claude/skills && cp -R plugins/defipy/skills/defipy ~/.claude/skills/
 
 # Codex, all projects
-mkdir -p ~/.agents/skills && cp -R skills/defipy ~/.agents/skills/
+mkdir -p ~/.agents/skills && cp -R plugins/defipy/skills/defipy ~/.agents/skills/
 ```
 
 For a single project, use `.claude/skills/` or `.agents/skills/` inside that project. If Claude Code doesn't show the skill, run `/reload-skills`.
@@ -78,7 +77,7 @@ For a single project, use `.claude/skills/` or `.agents/skills/` inside that pro
 1. Make a ZIP file of the skill's folder:
 
    ```bash
-   cd skills && zip -r ~/Downloads/defipy.zip defipy
+   cd plugins/defipy/skills && zip -r ~/Downloads/defipy.zip defipy
    ```
 
 2. In Claude, turn on code execution under **Settings > Capabilities**. On Team and Enterprise plans, an owner does this for the organization.
@@ -140,45 +139,17 @@ The original stays at 3,000 whatever happens on the fork, so an agent can weigh 
 
 | Topic | Examples | Reference |
 |---|---|---|
-| **State Twins** | Build a twin from a snapshot, a live pool or your own data; fork it; trade on the fork | [pools.md](skills/defipy/references/pools.md) |
-| **Simulation** | Many futures from one pool, price paths with arbitrage, returns and APY | [simulation.md](skills/defipy/references/simulation.md) |
-| **Position and pool analytics** | Impermanent loss, profit and loss, break-even, slippage, tick ranges, fee tiers, depegs, rug signals | [primitives.md](skills/defipy/references/primitives.md) |
-| **Agents and MCP** | Tool schemas, MCP servers, an agent that proposes and a person who approves | [agents.md](skills/defipy/references/agents.md) |
-| **Formulas** | Closed forms to check a result by a second route | [math.md](skills/defipy/references/math.md) |
-| **Liquidity trees** | Index tokens, parent and child pools | [liquidity-trees.md](skills/defipy/references/liquidity-trees.md) |
+| **State Twins** | Build a twin from a snapshot, a live pool or your own data; fork it; trade on the fork | [pools.md](plugins/defipy/skills/defipy/references/pools.md) |
+| **Simulation** | Many futures from one pool, price paths with arbitrage, returns and APY | [simulation.md](plugins/defipy/skills/defipy/references/simulation.md) |
+| **Position and pool analytics** | Impermanent loss, profit and loss, break-even, slippage, tick ranges, fee tiers, depegs, rug signals | [primitives.md](plugins/defipy/skills/defipy/references/primitives.md) |
+| **Agents and MCP** | Tool schemas, MCP servers, an agent that proposes and a person who approves | [building-agents.md](plugins/defipy/skills/defipy/references/building-agents.md) |
+| **Price move report** | Ready-made code for the most common question: what a price move did to a V2 or V3 position | [price-move-report.md](plugins/defipy/skills/defipy/references/price-move-report.md) |
+| **Formulas** | Closed forms to check a result by a second route | [math.md](plugins/defipy/skills/defipy/references/math.md) |
+| **Liquidity trees** | Index tokens, parent and child pools | [liquidity-trees.md](plugins/defipy/skills/defipy/references/liquidity-trees.md) |
 
-[SKILL.md](skills/defipy/SKILL.md) holds the workflow, a table that matches questions to DeFiPy's 21 primitives, and the traps that give a wrong answer without an error. An agent reads it first, and opens a reference only when the task needs it.
+[SKILL.md](plugins/defipy/skills/defipy/SKILL.md) holds the workflow, a table that matches questions to DeFiPy's 21 primitives, and the traps that give a wrong answer without an error. An agent reads it first, and opens a reference only when the task needs it.
 
 Not every primitive supports every pool type. SKILL.md lists the pool types for each one, and an unsupported pair raises an error instead of returning a number.
-
-## Run the scripts yourself
-
-The two scripts also work without an agent.
-
-**`lp_report.py`** shows what a price move did to a V2 or V3 position, and checks DeFiPy's result against the closed-form formula:
-
-```bash
-python skills/defipy/scripts/lp_report.py --entry 3000 --now 2400 --deposit 10000
-```
-
-```text
-Deposited                  1.66667 first + 5,000.00 second token
-Position holds now         1.86339 first + 4,472.14 second token
-Position value             8,944.27
-Value if held              9,000.00
-Impermanent loss           -0.619%
-Change since deposit       -10.56%
-Fees needed to match holding 55.73
-Money is in the second token. Fees earned and gas are not included.
-```
-
-For a V3 position, add the price range and fee tier: `--range 2700 3300 --fee-tier 500`. Add `--json` for output that a program can read.
-
-**`describe.py`** lists the primitives, or shows the arguments and result fields of one, from the version you have installed:
-
-```bash
-python skills/defipy/scripts/describe.py CalculateSlippage
-```
 
 ## Live pools
 
@@ -192,7 +163,7 @@ RPC URLs often contain a key, so keep yours out of chats and commits. The agent 
 
 ## What it runs and connects to
 
-- **Code on your machine.** The agent runs Python that it writes for your question, and the two scripts in this repository. There are no hooks, background processes or bundled servers.
+- **Code on your machine.** The agent writes and runs Python for your question, some of it copied from the skill's examples. The skill is Markdown only: no scripts, hooks, background processes or bundled servers.
 - **Python packages.** The agent may install `defipy` and its dependencies from PyPI with `pip`.
 - **Your RPC endpoint, for live pools only.** The agent reads the endpoint's URL from `DEFIPY_LIVE_RPC` and sends it read requests for pool addresses. Your RPC provider sees those requests. All other pool math runs offline.
 - **No data collection.** The skill has no telemetry, collects no personal data and sends nothing to the DeFiPy project. Your agent and your RPC provider have their own privacy terms.
@@ -214,33 +185,27 @@ The results are measurements and scenarios, not financial advice.
 
 ```text
 defipy-skills/
-├── .claude-plugin/
-│   ├── icon.png
-│   └── plugin.json            plugin name, version and description
 ├── README.md
 ├── LICENSE
-└── skills/
-    └── defipy/
-        ├── SKILL.md               workflow, choice of primitive, traps
-        ├── references/
-        │   ├── agents.md
-        │   ├── liquidity-trees.md
-        │   ├── math.md
-        │   ├── pools.md
-        │   ├── primitives.md
-        │   └── simulation.md
-        └── scripts/
-            ├── describe.py
-            └── lp_report.py
+└── plugins/
+    └── defipy/                    the Claude plugin
+        ├── .claude-plugin/        plugin name, version and icon
+        ├── README.md              text of the plugin's directory listing
+        ├── LICENSE
+        └── skills/
+            └── defipy/
+                ├── SKILL.md       workflow, choice of primitive, traps
+                └── references/    read only when a task needs them
 ```
 
 ## Contributing
 
 Issues and pull requests are welcome, above all for a wrong number, a trap that the skill misses, or a question that should load it and doesn't. For a wrong number, include the prompt, the agent's code and the output of `pip show defipy`.
 
-- Each skill has its own folder under `skills/`, with a `SKILL.md` whose `name` matches the folder.
+- Each skill has its own folder, with a `SKILL.md` whose `name` matches the folder.
+- Keep everything under `plugins/` to Markdown, `plugin.json` and the icon. Claude's plugin directory accepts scripts only from Verified organizations, so put code in fenced blocks.
 - Run every code example that you change, and update `tested-with` in `SKILL.md` when you test against a newer DeFiPy.
-- Raise `version` in both `.claude-plugin/plugin.json` and `SKILL.md` with every release.
+- Raise `version` in both `plugin.json` and `SKILL.md` with every release.
 - Report faults in the math itself at [defipy-devs/defipy](https://github.com/defipy-devs/defipy/issues).
 
 ## Learn more
