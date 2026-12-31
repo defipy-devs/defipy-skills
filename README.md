@@ -166,7 +166,7 @@ RPC URLs often contain a key, so keep yours out of chats and commits. The agent 
 - **Code on your machine.** The agent writes and runs Python for your question, some of it copied from the skill's examples. The skill is Markdown only: no scripts, hooks, background processes or bundled servers.
 - **Python packages.** The agent may install `defipy` and its dependencies from PyPI with `pip`.
 - **Your RPC endpoint, for live pools only.** The agent reads the endpoint's URL from `DEFIPY_LIVE_RPC` and sends it read requests for pool addresses. Your RPC provider sees those requests. All other pool math runs offline.
-- **No data collection.** The skill has no telemetry, collects no personal data and sends nothing to the DeFiPy project. Your agent and your RPC provider have their own privacy terms.
+- **No data collection.** The skill has no telemetry, collects no personal data and sends nothing to the DeFiPy project. Your agent and your RPC provider have their own privacy terms. See the [privacy policy](plugins/defipy/PRIVACY.md).
 - **MCP servers are your call.** If you ask for an MCP server, the skill tells the agent to show you the code and the command, and to let you register it.
 
 ## Limits and safety
@@ -191,6 +191,7 @@ defipy-skills/
     └── defipy/                    the Claude plugin
         ├── .claude-plugin/        plugin name, version and icon
         ├── README.md              text of the plugin's directory listing
+        ├── PRIVACY.md             privacy policy
         ├── LICENSE
         └── skills/
             └── defipy/
