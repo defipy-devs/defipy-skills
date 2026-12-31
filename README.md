@@ -6,7 +6,7 @@ A *State Twin* is an in-memory copy of a liquidity pool, built from a snapshot o
 
 These skills teach an AI agent to work that way with [DeFiPy](https://defipy.org), the Python SDK for agentic DeFi. Instead of estimating pool math, which language models often get subtly wrong, the agent builds a twin, computes the answer with the protocol's own math, checks it a second way, and reports it with its unit and assumptions.
 
-The skills follow the open [Agent Skills](https://agentskills.io) format, so they work in Claude, Claude Code, Codex, Cursor and other agents that support it.
+The repository is also a Claude plugin. The skills follow the open [Agent Skills](https://agentskills.io) format, so they work in Claude, Claude Code, Codex, Cursor and other agents that support it.
 
 ## Contents
 
@@ -17,6 +17,7 @@ The skills follow the open [Agent Skills](https://agentskills.io) format, so the
 - [What the skill covers](#what-the-skill-covers)
 - [Run the scripts yourself](#run-the-scripts-yourself)
 - [Live pools](#live-pools)
+- [What it runs and connects to](#what-it-runs-and-connects-to)
 - [Limits and safety](#limits-and-safety)
 - [Repository layout](#repository-layout)
 - [Contributing](#contributing)
@@ -189,9 +190,17 @@ export DEFIPY_LIVE_RPC="https://your-rpc-endpoint"
 
 RPC URLs often contain a key, so keep yours out of chats and commits. The agent also needs network access to the endpoint, which hosted agents may restrict.
 
+## What it runs and connects to
+
+- **Code on your machine.** The agent runs Python that it writes for your question, and the two scripts in this repository. There are no hooks, background processes or bundled servers.
+- **Python packages.** The agent may install `defipy` and its dependencies from PyPI with `pip`.
+- **Your RPC endpoint, for live pools only.** The agent reads the endpoint's URL from `DEFIPY_LIVE_RPC` and sends it read requests for pool addresses. Your RPC provider sees those requests. All other pool math runs offline.
+- **No data collection.** The skill has no telemetry, collects no personal data and sends nothing to the DeFiPy project. Your agent and your RPC provider have their own privacy terms.
+- **MCP servers are your call.** If you ask for an MCP server, the skill tells the agent to show you the code and the command, and to let you register it.
+
 ## Limits and safety
 
-- **Read-only by default.** DeFiPy doesn't sign or send transactions. The one exception is `ExecuteScript`, which runs your own Foundry scripts and can spend real money on a public chain. The skill tells the agent to use it only against a local Anvil node, unless you explicitly ask for another chain.
+- **Read-only.** Nothing in the skill signs or sends a transaction. DeFiPy has one class that can, `ExecuteScript`, which runs your own Foundry scripts. The skill tells the agent to use it only against a local Anvil node, and to leave public chains to you.
 - **No private keys.** The skill tells the agent never to ask for a private key or seed phrase.
 - **A twin is a snapshot.** It goes stale as the real pool moves, so take a new one before acting on a result.
 - **Gas is not included** in any result.
@@ -205,6 +214,9 @@ The results are measurements and scenarios, not financial advice.
 
 ```text
 defipy-skills/
+├── .claude-plugin/
+│   ├── icon.png
+│   └── plugin.json            plugin name, version and description
 ├── README.md
 ├── LICENSE
 └── skills/
@@ -228,6 +240,7 @@ Issues and pull requests are welcome, above all for a wrong number, a trap that 
 
 - Each skill has its own folder under `skills/`, with a `SKILL.md` whose `name` matches the folder.
 - Run every code example that you change, and update `tested-with` in `SKILL.md` when you test against a newer DeFiPy.
+- Raise `version` in both `.claude-plugin/plugin.json` and `SKILL.md` with every release.
 - Report faults in the math itself at [defipy-devs/defipy](https://github.com/defipy-devs/defipy/issues).
 
 ## Learn more

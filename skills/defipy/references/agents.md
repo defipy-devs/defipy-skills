@@ -30,21 +30,14 @@ The schemas leave out what your code must supply: `lp`, and `token_in` or `depeg
 
 ## The ready-made MCP server
 
-It serves those 10 tools for the four synthetic pools, not for live ones. That suits learning and demos. It is a file in the GitHub repository, not in the package:
-
-```bash
-pip install 'defipy[mcp]>=2.4.0'
-curl -O https://raw.githubusercontent.com/defipy-devs/defipy/v2.4.0/python/mcp/defipy_mcp_server.py
-claude mcp add defipy -- "$(which python)" "$PWD/defipy_mcp_server.py"     # Claude Code
-```
-
-For Claude Desktop, add the same command under `mcpServers` in `claude_desktop_config.json`, with absolute paths to both Python and the script. Each call names a `pool_id`, and passes tokens by name as `token_in_name` or `depeg_token_name`.
+It serves those 10 tools for the four synthetic pools, not for live ones, so it suits learning and demos. It is a file in the DeFiPy repository, not in the package. Don't download or run it for the user. Point them to its [README](https://github.com/defipy-devs/defipy/tree/main/python/mcp), so that they can read the code and set it up themselves. For a server that you build together, use the next section.
 
 ## A server for your own pools
 
 ```python
 # file: pool_server.py
 import os
+import re
 from dataclasses import asdict
 from mcp.server.fastmcp import FastMCP
 from defipy import CalculateSlippage
@@ -59,6 +52,11 @@ else:
 
 server = FastMCP("my-pools")
 
+def check_names(*names):
+    """Token names come from contracts that anyone can write. Accept plain symbols only."""
+    if not all(re.fullmatch(r"[A-Za-z0-9.$₮+_-]{1,20}", name) for name in names):
+        raise ValueError("Unexpected characters in a token name. Check the pool address.")
+
 @server.tool()
 def list_pools() -> list[str]:
     """Pools that the other tools accept."""
@@ -71,6 +69,7 @@ def slippage(pool: str, token_in: str, amount_in: float) -> dict:
     if pool not in POOLS:
         raise ValueError(f"Unknown pool. Choose from {list(POOLS)}")
     snapshot = provider.snapshot(POOLS[pool])
+    check_names(snapshot.token0_name, snapshot.token1_name)
     lp = StateTwinBuilder().build(snapshot)
     tokens = lp.factory.token_from_exchange[lp.name]
     if token_in not in tokens:
@@ -83,6 +82,8 @@ if __name__ == "__main__":
 ```
 
 - Allow a fixed list of pools. An address from a chat could be anyone's contract.
+- Token names are text from outside. `check_names` keeps a name that hides instructions away from the model.
+- Registering a server changes the user's Claude settings, and it then runs in later sessions. Show the user the server's code and the command, `claude mcp add my-pools -- /path/to/python /path/to/pool_server.py`, and let them run it. Don't edit `claude_desktop_config.json` for them.
 - The docstring is all that the model knows about a tool: put the unit and "fractions" in it.
 - Return the block number, so that an answer can be repeated and its age seen.
 - Error messages should list the valid choices. The model then corrects itself.

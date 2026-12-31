@@ -1,0 +1,17 @@
+{
+  "name": "defipy",
+  "displayName": "DeFiPy",
+  "version": "1.1.0",
+  "description": "Exact math for DeFi liquidity pools and LP positions, computed on State Twins (in-memory pool copies) with the DeFiPy Python SDK. Read-only: it never signs or sends transactions.",
+  "author": {
+    "name": "Ian Moore",
+    "url": "https://defipy.org"
+  },
+  "homepage": "https://defipy.org",
+  "repository": "https://github.com/defipy-devs/defipy-skills",
+  "icon": "./.claude-plugin/icon.png",
+  "license": "Apache-2.0",
+  "keywords": ["defi", "amm", "liquidity-pools", "impermanent-loss", "uniswap", "balancer", "curve", "state-twins", "simulation"],
+  "documentationUrl": "https://defipy.org",
+  "supportUrl": "https://github.com/defipy-devs/defipy-skills/issues"
+}
