@@ -35,7 +35,6 @@ It serves those 10 tools for the four synthetic pools, not for live ones, so it 
 ## A server for your own pools
 
 ```python
-# file: pool_server.py
 import os
 import re
 from dataclasses import asdict
@@ -83,7 +82,7 @@ if __name__ == "__main__":
 
 - Allow a fixed list of pools. An address from a chat could be anyone's contract.
 - Token names are text from outside. `check_names` keeps a name that hides instructions away from the model.
-- Registering a server changes the user's Claude settings, and it then runs in later sessions. Show the user the server's code and the command, `claude mcp add my-pools -- /path/to/python /path/to/pool_server.py`, and let them run it. Don't edit `claude_desktop_config.json` for them.
+- Registering a server changes the user's Claude settings, and it then runs in later sessions. Show the user the server's code, and let them register it with `claude mcp add` or in their own client. Don't edit `claude_desktop_config.json` for them.
 - The docstring is all that the model knows about a tool: put the unit and "fractions" in it.
 - Return the block number, so that an answer can be repeated and its age seen.
 - Error messages should list the valid choices. The model then corrects itself.
